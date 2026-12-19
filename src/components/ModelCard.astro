@@ -23,7 +23,7 @@ const searchText = [
   data-priority={model.editorial.priorityCandidate ? '1' : '0'}
 >
   <a href={`/model/${model.id}`} aria-label={`Lihat detail ${model.editorial.titleId}`}>
-    <img src={model.image} alt={`Pratinjau model ${model.titleEn}`} width="960" height="600" loading="lazy" />
+    <img src={model.image} alt={`Pratinjau model ${model.editorial.titleId}`} width="960" height="600" loading="lazy" decoding="async" />
   </a>
   <div class="card-body">
     <div class="slug">{model.id}</div>

@@ -2,9 +2,20 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ModelCard from '../components/ModelCard.astro';
 import { collections, models, taxonomy } from '../lib/catalog';
+const catalogSchema = {
+  '@type': 'ItemList',
+  name: 'Katalog 132 Model Video Explainer',
+  numberOfItems: models.length,
+  itemListElement: models.slice(0, 24).map((model, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: model.editorial.titleId,
+    url: `https://video.pituedigital.web.id/model/${model.id}`
+  }))
+};
 ---
 
-<BaseLayout title="Katalog 132 Model Video — Pituedigital Video" description="Cari dan saring 132 model video explainer berdasarkan topik, koleksi, dan tingkat kesulitan.">
+<BaseLayout title="Katalog 132 Model Video Explainer dan Prompt — Pituedigital Video" description="Jelajahi 132 model video explainer untuk dakwah, UMKM, keuangan, sejarah, sains, AI, pendidikan, dan produk. Saring berdasarkan topik, koleksi, dan kesulitan, lalu salin promptnya." keywords={['katalog model video explainer','132 model video','prompt video explainer','ide konten reels','model konten umkm']} jsonLd={catalogSchema}>
   <section class="hero">
     <div class="wrap">
       <div class="eyebrow">Katalog lengkap</div>

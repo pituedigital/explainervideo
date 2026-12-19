@@ -23,9 +23,29 @@ const prompts = buildPrompts(model, {
 const similar = models
   .filter((item) => item.id !== model.id && item.collectionId === model.collectionId)
   .slice(0, 3);
+const modelSchema = [
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: 'https://video.pituedigital.web.id/' },
+      { '@type': 'ListItem', position: 2, name: model.collection.label, item: `https://video.pituedigital.web.id/koleksi/${model.collection.slug}` },
+      { '@type': 'ListItem', position: 3, name: model.editorial.titleId, item: `https://video.pituedigital.web.id/model/${model.id}` }
+    ]
+  },
+  {
+    '@type': 'CreativeWork',
+    name: model.editorial.titleId,
+    alternateName: model.titleEn,
+    description: model.editorial.summaryId,
+    inLanguage: 'id-ID',
+    image: `https://video.pituedigital.web.id${model.image}`,
+    keywords: model.editorial.keywordsId.join(', '),
+    genre: model.collection.label
+  }
+];
 ---
 
-<BaseLayout title={`${model.editorial.titleId} — Pituedigital Video`} description={model.editorial.summaryId} image={model.image}>
+<BaseLayout title={`${model.editorial.titleId} — Model Video dan Prompt | Pituedigital Video`} description={`${model.editorial.summaryId} Lihat struktur adegan dan prompt siap pakai.`} image={model.image} imageAlt={`Pratinjau model ${model.editorial.titleId}`} type="article" keywords={[...model.editorial.keywordsId, 'model video explainer', 'prompt video']} jsonLd={modelSchema}>
   <section class="wrap detail-hero">
     <div>
       <div class="eyebrow">{model.collection.label}</div>
@@ -44,7 +64,7 @@ const similar = models
         <a class="button secondary" href="#prompt">Lihat Prompt</a>
       </div>
     </div>
-    <img src={model.image} alt={`Pratinjau model ${model.titleEn}`} width="960" height="600" />
+    <img src={model.image} alt={`Pratinjau model ${model.editorial.titleId}`} width="960" height="600" />
   </section>
 
   <section class="section" style="padding-top:0">

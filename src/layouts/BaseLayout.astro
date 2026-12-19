@@ -5,14 +5,67 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  keywords?: string[];
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
-  title = 'Pituedigital Video — Penasihat Model Video Explainer',
-  description = 'Temukan model video explainer yang tepat untuk topikmu, pahami alasannya, lalu salin prompt siap pakai.',
-  image = '/images/models/wealth-compounding.webp'
+  title = 'Pituedigital Video — 132 Model Video Explainer dan Prompt Bahasa Indonesia',
+  description = 'Temukan 132 model video explainer untuk kreator dan UMKM Indonesia. Pilih topik, terima rekomendasi model yang relevan, pahami struktur adegannya, lalu salin prompt siap pakai.',
+  image = '/images/models/wealth-compounding.webp',
+  imageAlt = 'Pratinjau model video explainer Pituedigital Video',
+  type = 'website',
+  keywords = ['model video explainer', 'prompt video', 'video explainer bahasa indonesia', 'ide konten kreator', 'konten umkm', 'pituedigital video'],
+  jsonLd
 } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const siteUrl = Astro.site ?? new URL('https://video.pituedigital.web.id');
+const canonical = new URL(Astro.url.pathname, siteUrl);
+const imageUrl = new URL(image, siteUrl);
+const adsenseClientId = import.meta.env.PUBLIC_ADSENSE_CLIENT_ID?.trim();
+const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim();
+
+const organization = {
+  '@type': 'Organization',
+  '@id': `${siteUrl.href}#organization`,
+  name: 'Pituedigital',
+  url: 'https://pituedigital.web.id',
+  email: 'pituedigital@gmail.com'
+};
+const website = {
+  '@type': 'WebSite',
+  '@id': `${siteUrl.href}#website`,
+  name: 'Pituedigital Video',
+  alternateName: 'Penasihat Model Video Explainer Pituedigital',
+  url: siteUrl.href,
+  inLanguage: 'id-ID',
+  description,
+  publisher: { '@id': `${siteUrl.href}#organization` },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${siteUrl.href}katalog?q={search_term_string}`,
+    'query-input': 'required name=search_term_string'
+  }
+};
+const pageSchema = {
+  '@type': type === 'article' ? 'Article' : 'WebPage',
+  '@id': `${canonical.href}#webpage`,
+  url: canonical.href,
+  name: title,
+  description,
+  inLanguage: 'id-ID',
+  isPartOf: { '@id': `${siteUrl.href}#website` },
+  about: { '@id': `${siteUrl.href}#organization` },
+  primaryImageOfPage: imageUrl.href
+};
+const extraSchemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [organization, website, pageSchema, ...extraSchemas]
+};
 ---
 
 <!doctype html>
@@ -22,21 +75,61 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="keywords" content={keywords.join(', ')} />
+    <meta name="author" content="Pituedigital" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href={canonical} />
-    <meta property="og:type" content="website" />
+    <link rel="alternate" hreflang="id" href={canonical} />
+    <link rel="alternate" hreflang="x-default" href={canonical} />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Pituedigital Video" />
+    <meta property="og:locale" content="id_ID" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content={imageAlt} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+
     <meta name="theme-color" content="#fffaf0" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+    {googleSiteVerification && <meta name="google-site-verification" content={googleSiteVerification} />}
+    {adsenseClientId && <meta name="google-adsense-account" content={adsenseClientId} />}
+    {adsenseClientId && (
+      <script
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`}
+        crossorigin="anonymous"
+      ></script>
+    )}
+    {gaMeasurementId && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}></script>
+        <script define:vars={{ gaMeasurementId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', gaMeasurementId);
+        </script>
+      </>
+    )}
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
   <body>
     <header class="site-header">
       <div class="wrap header-inner">
-        <a class="brand" href="/">
+        <a class="brand" href="/" aria-label="Beranda Pituedigital Video">
           <span class="brand-mark" aria-hidden="true">▶</span>
           <span>Pituedigital Video</span>
         </a>
@@ -57,6 +150,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <div>
           <strong>Pituedigital Video</strong>
           <p class="muted">Penasihat model video explainer untuk kreator dan UMKM Indonesia.</p>
+          <p><a href="mailto:pituedigital@gmail.com">pituedigital@gmail.com</a></p>
         </div>
         <div>
           <p>
@@ -64,6 +158,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             fork berlisensi MIT dari proyek Explainer Video. Nama kanal pembanding adalah rujukan inspirasi, bukan afiliasi.
           </p>
           <p class="muted">Skor pada website adalah skor kecocokan, bukan janji viral atau penghasilan.</p>
+          <nav aria-label="Informasi website">
+            <a href="/tentang">Tentang</a> · <a href="/kontak">Kontak</a> · <a href="/privasi">Privasi</a> · <a href="/ketentuan">Ketentuan</a>
+          </nav>
         </div>
       </div>
     </footer>

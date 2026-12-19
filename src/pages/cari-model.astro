@@ -14,9 +14,17 @@ const compactModels = models.map((model) => ({
   featured: model.featured,
   editorial: model.editorial
 }));
+const advisorSchema = {
+  '@type': 'WebApplication',
+  name: 'Penasihat Model Video Pituedigital',
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'id-ID',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' }
+};
 ---
 
-<BaseLayout title="Cari Model Video — Pituedigital Video" description="Pilih topik dan tujuan konten untuk menerima rekomendasi model video explainer beserta prompt siap pakai.">
+<BaseLayout title="Cari Model Video Explainer untuk Topikmu — Pituedigital Video" description="Masukkan topik, tujuan, penonton, nada, bahan, dan platform. Dapatkan pilihan terbaik, alternatif aman, dan alternatif berani beserta alasan serta prompt video siap pakai." keywords={['cari model video','rekomendasi video explainer','prompt konten video','ide video umkm','ide reels dakwah']} jsonLd={advisorSchema}>
   <section class="hero">
     <div class="wrap">
       <div class="eyebrow">Penasihat topik</div>

@@ -12,9 +12,30 @@ export function getStaticPaths() {
 
 const { collection } = Astro.props;
 const models = getModelsByCollection(collection.id);
+const collectionSchema = [
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: 'https://video.pituedigital.web.id/' },
+      { '@type': 'ListItem', position: 2, name: 'Katalog', item: 'https://video.pituedigital.web.id/katalog' },
+      { '@type': 'ListItem', position: 3, name: collection.label, item: `https://video.pituedigital.web.id/koleksi/${collection.slug}` }
+    ]
+  },
+  {
+    '@type': 'ItemList',
+    name: `Model Video ${collection.label}`,
+    numberOfItems: models.length,
+    itemListElement: models.map((model, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: model.editorial.titleId,
+      url: `https://video.pituedigital.web.id/model/${model.id}`
+    }))
+  }
+];
 ---
 
-<BaseLayout title={`${collection.label} — Pituedigital Video`} description={collection.description}>
+<BaseLayout title={`Model Video ${collection.label} dan Contoh Prompt — Pituedigital Video`} description={`${collection.description} Jelajahi ${collection.count} model video explainer, struktur adegan, dan prompt siap pakai.`} keywords={[`model video ${collection.label.toLowerCase()}`, 'video explainer', 'prompt video', 'ide konten indonesia']} jsonLd={collectionSchema}>
   <section class="hero">
     <div class="wrap">
       <div class="eyebrow">{collection.count} model</div>

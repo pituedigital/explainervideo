@@ -13,9 +13,23 @@ const topicCards = [
   ['pendidikan', 'Materi kelas, kuis, dan penjelasan bertahap.'],
   ['produk-aplikasi', 'Peluncuran fitur, paket harga, dan demo produk.']
 ] as const;
+const faqs = [
+  ['Apa itu Pituedigital Video?', 'Pituedigital Video adalah penasihat model video explainer berbahasa Indonesia. Kamu memilih topik dan tujuan, lalu menerima rekomendasi model, alasan kecocokan, struktur adegan, dan prompt siap pakai.'],
+  ['Untuk siapa website ini?', 'Website ini dibuat untuk kreator pemula, UMKM, guru, pengelola media sosial, dan pembuat konten dakwah, edukasi, bisnis, sejarah, sains, teknologi, serta produk.'],
+  ['Apakah promptnya bisa langsung dipakai?', 'Prompt cepat, lengkap, dan lanjutan dapat disalin lalu disesuaikan dengan topik, data, dan bahanmu. Periksa kembali fakta, kutipan, angka, dan hak atas bahan sebelum video diterbitkan.'],
+  ['Apakah modelnya mendukung video tegak?', 'Ya. Katalog menandai dukungan rasio 16:9 untuk video mendatar dan 9:16 untuk video tegak seperti Reels, TikTok, dan Shorts.']
+];
+const faqSchema = {
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(([question, answer]) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer }
+  }))
+};
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={faqSchema}>
   <section class="hero">
     <div class="wrap">
       <div class="eyebrow">132 model · 8 koleksi · Bahasa Indonesia</div>
@@ -106,6 +120,22 @@ const topicCards = [
               <a class="button small secondary" href={`/koleksi/${collection.slug}`}>Lihat Koleksi</a>
             </div>
           </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tanya-jawab">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Tanya jawab</div>
+          <h2>Pertanyaan yang sering diajukan.</h2>
+        </div>
+      </div>
+      <div class="grid two">
+        {faqs.map(([question, answer]) => (
+          <article class="panel"><h3>{question}</h3><p>{answer}</p></article>
         ))}
       </div>
     </div>

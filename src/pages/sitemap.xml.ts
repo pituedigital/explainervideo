@@ -5,6 +5,10 @@ export function GET({ site }: { site: URL }) {
     '/',
     '/cari-model',
     '/katalog',
+    '/tentang',
+    '/kontak',
+    '/privasi',
+    '/ketentuan',
     ...collections.map((collection) => `/koleksi/${collection.slug}`),
     ...models.map((model) => `/model/${model.id}`)
   ];
