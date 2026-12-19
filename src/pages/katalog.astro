@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ModelCard from '../components/ModelCard.astro';
+import { collections, models, taxonomy } from '../lib/catalog';
+---
+
+<BaseLayout title="Katalog 132 Model Video — Pituedigital Video" description="Cari dan saring 132 model video explainer berdasarkan topik, koleksi, dan tingkat kesulitan.">
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Katalog lengkap</div>
+      <h1>132 model video explainer.</h1>
+      <p class="lead">Cari dengan kata Indonesia seperti “peta perang”, “cicilan”, “dakwah”, atau slug asli seperti “vox-halftone”.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <form class="toolbar" id="catalog-filter">
+        <label>
+          Kata kunci
+          <input id="search" type="search" placeholder="Contoh: cicilan, peta, dakwah, vox" autocomplete="off" />
+        </label>
+        <label>
+          Koleksi
+          <select id="collection">
+            <option value="">Semua koleksi</option>
+            {collections.map((collection) => <option value={collection.id}>{collection.label}</option>)}
+          </select>
+        </label>
+        <label>
+          Topik
+          <select id="topic">
+            <option value="">Semua topik</option>
+            {Object.entries(taxonomy.topics).map(([id, topic]) => <option value={id}>{topic.label}</option>)}
+          </select>
+        </label>
+        <label>
+          Kesulitan
+          <select id="difficulty">
+            <option value="">Semua tingkat</option>
+            <option value="mudah">Mudah</option>
+            <option value="sedang">Sedang</option>
+            <option value="lanjut">Lanjut</option>
+          </select>
+        </label>
+      </form>
+      <p class="result-count" id="result-count">{models.length} model ditampilkan</p>
+      <div class="grid" id="catalog-grid">
+        {models.map((model) => <ModelCard model={model} />)}
+      </div>
+      <div class="panel" id="empty-state" hidden>
+        <h2>Model belum ditemukan.</h2>
+        <p>Coba kata yang lebih umum, misalnya “uang”, “peta”, “sejarah”, “aplikasi”, atau “motivasi”.</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const search = document.querySelector('#search');
+    const collection = document.querySelector('#collection');
+    const topic = document.querySelector('#topic');
+    const difficulty = document.querySelector('#difficulty');
+    const cards = [...document.querySelectorAll('.model-card')];
+    const count = document.querySelector('#result-count');
+    const empty = document.querySelector('#empty-state');
+
+    function applyFilter() {
+      const query = search.value.trim().toLowerCase();
+      let visible = 0;
+      for (const card of cards) {
+        const matches =
+          (!query || card.dataset.search.includes(query)) &&
+          (!collection.value || card.dataset.collection === collection.value) &&
+          (!topic.value || card.dataset.topic.split(' ').includes(topic.value)) &&
+          (!difficulty.value || card.dataset.difficulty === difficulty.value);
+        card.hidden = !matches;
+        if (matches) visible += 1;
+      }
+      count.textContent = `${visible} model ditampilkan`;
+      empty.hidden = visible !== 0;
+    }
+
+    for (const control of [search, collection, topic, difficulty]) {
+      control.addEventListener('input', applyFilter);
+      control.addEventListener('change', applyFilter);
+    }
+  </script>
+</BaseLayout>

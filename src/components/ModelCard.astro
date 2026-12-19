@@ -1,0 +1,44 @@
+---
+import { taxonomy, labelFor, type Model } from '../lib/catalog';
+
+interface Props { model: Model; }
+const { model } = Astro.props;
+const searchText = [
+  model.id,
+  model.titleEn,
+  model.editorial.titleId,
+  model.editorial.summaryId,
+  ...model.editorial.keywordsId,
+  ...model.editorial.topics.map((id) => labelFor(taxonomy.topics, id)),
+  ...model.editorial.goals.map((id) => labelFor(taxonomy.goals, id))
+].join(' ').toLowerCase();
+---
+
+<article
+  class="card model-card"
+  data-search={searchText}
+  data-collection={model.collectionId}
+  data-topic={model.editorial.topics.join(' ')}
+  data-difficulty={model.editorial.difficulty}
+  data-priority={model.editorial.priorityCandidate ? '1' : '0'}
+>
+  <a href={`/model/${model.id}`} aria-label={`Lihat detail ${model.editorial.titleId}`}>
+    <img src={model.image} alt={`Pratinjau model ${model.titleEn}`} width="960" height="600" loading="lazy" />
+  </a>
+  <div class="card-body">
+    <div class="slug">{model.id}</div>
+    <h3><a href={`/model/${model.id}`}>{model.editorial.titleId}</a></h3>
+    <p>{model.editorial.summaryId}</p>
+    <div class="meta">
+      <span class="chip">{model.collection.label}</span>
+      <span class="chip">{model.duration} detik demo</span>
+      <span class="chip">16:9 · 9:16</span>
+      <span class="chip">{model.editorial.difficulty}</span>
+      {model.editorial.qualityTier === 'A' ? <span class="chip">Editorial Tingkat A</span> : model.editorial.priorityCandidate && <span class="chip">Prioritas Indonesia</span>}
+    </div>
+    <div class="actions">
+      <a class="button small secondary" href={`/model/${model.id}`}>Lihat Detail</a>
+      <a class="button small" href={`/cari-model?model=${model.id}`}>Pakai Model Ini</a>
+    </div>
+  </div>
+</article>

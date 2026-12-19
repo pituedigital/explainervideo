@@ -1,0 +1,71 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const {
+  title = 'Pituedigital Video — Penasihat Model Video Explainer',
+  description = 'Temukan model video explainer yang tepat untuk topikmu, pahami alasannya, lalu salin prompt siap pakai.',
+  image = '/images/models/wealth-compounding.webp'
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="theme-color" content="#fffaf0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">▶</span>
+          <span>Pituedigital Video</span>
+        </a>
+        <nav class="nav" aria-label="Navigasi utama">
+          <a href="/cari-model">Cari Model</a>
+          <a href="/katalog">Katalog</a>
+          <a href="/#koleksi">Koleksi</a>
+          <a href="/#cara-kerja">Cara Kerja</a>
+          <a class="button small" href="/cari-model">Mulai</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <strong>Pituedigital Video</strong>
+          <p class="muted">Penasihat model video explainer untuk kreator dan UMKM Indonesia.</p>
+        </div>
+        <div>
+          <p>
+            Model bersumber dari repo <a href="https://github.com/Romil-Amali/explainer-video">Romil-Amali/explainer-video</a>,
+            fork berlisensi MIT dari proyek Explainer Video. Nama kanal pembanding adalah rujukan inspirasi, bukan afiliasi.
+          </p>
+          <p class="muted">Skor pada website adalah skor kecocokan, bukan janji viral atau penghasilan.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

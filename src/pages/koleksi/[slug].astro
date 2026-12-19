@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ModelCard from '../../components/ModelCard.astro';
+import { collections, getModelsByCollection } from '../../lib/catalog';
+
+export function getStaticPaths() {
+  return collections.map((collection) => ({
+    params: { slug: collection.slug },
+    props: { collection }
+  }));
+}
+
+const { collection } = Astro.props;
+const models = getModelsByCollection(collection.id);
+---
+
+<BaseLayout title={`${collection.label} — Pituedigital Video`} description={collection.description}>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">{collection.count} model</div>
+      <h1>{collection.label}</h1>
+      <p class="lead">{collection.description}</p>
+      <div class="actions">
+        <a class="button" href="/cari-model">Cari Rekomendasi</a>
+        <a class="button secondary" href="/katalog">Semua Katalog</a>
+      </div>
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="grid">
+        {models.map((model) => <ModelCard model={model} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

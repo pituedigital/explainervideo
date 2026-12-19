@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { models, taxonomy } from '../lib/catalog';
+
+const compactModels = models.map((model) => ({
+  id: model.id,
+  order: model.order,
+  collectionId: model.collectionId,
+  titleEn: model.titleEn,
+  image: model.image,
+  duration: model.duration,
+  bgm: model.bgm,
+  palette: model.palette,
+  featured: model.featured,
+  editorial: model.editorial
+}));
+---
+
+<BaseLayout title="Cari Model Video — Pituedigital Video" description="Pilih topik dan tujuan konten untuk menerima rekomendasi model video explainer beserta prompt siap pakai.">
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Penasihat topik</div>
+      <h1>Model apa yang paling cocok untuk idemu?</h1>
+      <p class="lead">Isi kebutuhan kontenmu. Rekomendasi dihitung di peramban berdasarkan topik, tujuan, bahan, penonton, nada, platform, dan kemudahan produksi.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap advisor">
+      <form class="panel" id="advisor-form">
+        <h2>Kebutuhan konten</h2>
+        <div class="form-grid">
+          <label>
+            Kategori topik
+            <select id="topic" required>
+              {Object.entries(taxonomy.topics).map(([id, topic]) => <option value={id}>{topic.label}</option>)}
+            </select>
+          </label>
+          <label>
+            Tujuan
+            <select id="goal">
+              {Object.entries(taxonomy.goals).map(([id, label]) => <option value={id}>{label}</option>)}
+            </select>
+          </label>
+          <label class="full">
+            Topik spesifik
+            <textarea id="topic-text" placeholder="Contoh: promosi jasa cetak undangan untuk calon pengantin"></textarea>
+          </label>
+          <label>
+            Penonton
+            <select id="audience">
+              {Object.entries(taxonomy.audiences).map(([id, label]) => <option value={id}>{label}</option>)}
+            </select>
+          </label>
+          <label>
+            Nada
+            <select id="tone">
+              {Object.entries(taxonomy.tones).map(([id, label]) => <option value={id}>{label}</option>)}
+            </select>
+          </label>
+          <label>
+            Bahan yang tersedia
+            <select id="material">
+              {Object.entries(taxonomy.materials).map(([id, label]) => <option value={id}>{label}</option>)}
+            </select>
+          </label>
+          <label>
+            Platform
+            <select id="platform">
+              <option value="shorts">Shorts / Reels / TikTok 9:16</option>
+              <option value="youtube">YouTube 16:9</option>
+              <option value="keduanya">Keduanya</option>
+            </select>
+          </label>
+          <label>
+            Durasi sasaran
+            <select id="duration">
+              <option value="15">15 detik</option>
+              <option value="30">30 detik</option>
+              <option value="45" selected>45 detik</option>
+              <option value="60">60 detik</option>
+              <option value="90">90 detik</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button class="button" type="submit">Tampilkan Rekomendasi</button>
+          <a class="button secondary" href="/katalog">Lihat Katalog</a>
+        </div>
+        <p class="muted">Topik spesifik diproses di peramban dan tidak dikirim ke server pada versi ini.</p>
+      </form>
+
+      <div id="results" aria-live="polite">
+        <div class="panel">
+          <h2>Hasil rekomendasi</h2>
+          <p>Tekan “Tampilkan Rekomendasi” untuk melihat pilihan terbaik, alternatif aman, dan alternatif berani.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="models-data" set:html={JSON.stringify(compactModels)}></script>
+  <script type="application/json" id="taxonomy-data" set:html={JSON.stringify(taxonomy)}></script>
+
+  <script>
+    import { recommendModels } from '../lib/recommendation.mjs';
+    import { buildPrompts } from '../lib/prompt.mjs';
+
+    const models = JSON.parse(document.querySelector('#models-data').textContent);
+    const taxonomy = JSON.parse(document.querySelector('#taxonomy-data').textContent);
+    const form = document.querySelector('#advisor-form');
+    const results = document.querySelector('#results');
+    const params = new URLSearchParams(location.search);
+
+    const fields = {
+      topic: document.querySelector('#topic'),
+      goal: document.querySelector('#goal'),
+      topicText: document.querySelector('#topic-text'),
+      audience: document.querySelector('#audience'),
+      tone: document.querySelector('#tone'),
+      material: document.querySelector('#material'),
+      platform: document.querySelector('#platform'),
+      duration: document.querySelector('#duration')
+    };
+
+    if (params.get('topik')) fields.topic.value = params.get('topik');
+    const chosenModel = models.find((model) => model.id === params.get('model'));
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[char]));
+    }
+
+    function label(map, id) {
+      const value = map[id];
+      return typeof value === 'string' ? value : value?.label || id;
+    }
+
+    function render() {
+      const input = {
+        topic: fields.topic.value,
+        goal: fields.goal.value,
+        topicText: fields.topicText.value.trim(),
+        audience: fields.audience.value,
+        tone: fields.tone.value,
+        material: fields.material.value,
+        platform: fields.platform.value,
+        duration: Number(fields.duration.value)
+      };
+
+      let recommendations = recommendModels(models, input, 3);
+      if (chosenModel) {
+        const chosen = recommendations.find((item) => item.model.id === chosenModel.id) || {
+          model: chosenModel,
+          score: null,
+          reasons: ['Model ini kamu pilih langsung dari katalog.'],
+          warnings: chosenModel.editorial.notForId
+        };
+        recommendations = [chosen, ...recommendations.filter((item) => item.model.id !== chosenModel.id)].slice(0, 3);
+      }
+
+      const names = ['Pilihan terbaik', 'Alternatif aman', 'Alternatif berani'];
+      results.innerHTML = recommendations.map((item, index) => {
+        const prompts = buildPrompts(item.model, {
+          ...input,
+          topicLabel: label(taxonomy.topics, input.topic),
+          goalLabel: label(taxonomy.goals, input.goal),
+          audienceLabel: label(taxonomy.audiences, input.audience),
+          toneLabel: label(taxonomy.tones, input.tone)
+        });
+        return `
+          <article class="panel">
+            <div class="recommendation-head">
+              ${item.score === null ? '' : `<div class="score" aria-label="Skor kecocokan ${item.score}">${item.score}</div>`}
+              <div>
+                <div class="eyebrow">${names[index]}</div>
+                <h2>${escapeHtml(item.model.editorial.titleId)}</h2>
+                <div class="slug">${escapeHtml(item.model.id)}</div>
+              </div>
+            </div>
+            <img src="${item.model.image}" alt="Pratinjau ${escapeHtml(item.model.titleEn)}" width="960" height="600" loading="lazy" style="border-radius:16px;margin:18px 0;aspect-ratio:16/10;object-fit:cover">
+            <p>${escapeHtml(item.model.editorial.summaryId)}</p>
+            <h3>Alasan kecocokan</h3>
+            <ul>${item.reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join('')}</ul>
+            <h3>Perlu diperhatikan</h3>
+            <ul>${item.warnings.map((warning) => `<li>${escapeHtml(warning)}</li>`).join('')}</ul>
+            <h3>Prompt cepat</h3>
+            <pre>${escapeHtml(prompts.quick)}</pre>
+            <div class="actions">
+              <button class="button small" type="button" data-copy="${escapeHtml(prompts.quick)}">Salin Prompt Cepat</button>
+              <button class="button small secondary" type="button" data-copy="${escapeHtml(prompts.complete)}">Salin Prompt Lengkap</button>
+              <a class="button small secondary" href="/model/${item.model.id}">Detail Model</a>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      render();
+      results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    results.addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-copy]');
+      if (!button) return;
+      await navigator.clipboard.writeText(button.dataset.copy);
+      const original = button.textContent;
+      button.textContent = 'Tersalin';
+      setTimeout(() => { button.textContent = original; }, 1600);
+    });
+
+    if (params.get('topik') || chosenModel) render();
+  </script>
+</BaseLayout>

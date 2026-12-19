@@ -1,0 +1,175 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ModelCard from '../../components/ModelCard.astro';
+import { labelFor, models, taxonomy } from '../../lib/catalog';
+import { buildPrompts } from '../../lib/prompt.mjs';
+
+export function getStaticPaths() {
+  return models.map((model) => ({
+    params: { slug: model.id },
+    props: { model }
+  }));
+}
+
+const { model } = Astro.props;
+const prompts = buildPrompts(model, {
+  topicLabel: labelFor(taxonomy.topics, model.editorial.topics[0]),
+  goalLabel: labelFor(taxonomy.goals, model.editorial.goals[0]),
+  audienceLabel: labelFor(taxonomy.audiences, model.editorial.audiences[0]),
+  toneLabel: labelFor(taxonomy.tones, model.editorial.tones[0]),
+  platform: 'shorts',
+  duration: 45
+});
+const similar = models
+  .filter((item) => item.id !== model.id && item.collectionId === model.collectionId)
+  .slice(0, 3);
+---
+
+<BaseLayout title={`${model.editorial.titleId} — Pituedigital Video`} description={model.editorial.summaryId} image={model.image}>
+  <section class="wrap detail-hero">
+    <div>
+      <div class="eyebrow">{model.collection.label}</div>
+      <h1>{model.editorial.titleId}</h1>
+      <p class="slug">{model.id}</p>
+      <p class="lead">{model.editorial.summaryId}</p>
+      <div class="meta">
+        <span class="chip">Demo {model.duration} detik</span>
+        <span class="chip">16:9 dan 9:16</span>
+        <span class="chip">Kesulitan {model.editorial.difficulty}</span>
+        <span class="chip">Musik {model.bgm}</span>
+        {model.editorial.qualityTier === 'A' ? <span class="chip">Editorial Tingkat A</span> : model.editorial.priorityCandidate && <span class="chip">Prioritas Indonesia</span>}
+      </div>
+      <div class="actions">
+        <a class="button" href={`/cari-model?model=${model.id}`}>Pakai Model Ini</a>
+        <a class="button secondary" href="#prompt">Lihat Prompt</a>
+      </div>
+    </div>
+    <img src={model.image} alt={`Pratinjau model ${model.titleEn}`} width="960" height="600" />
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap grid two">
+      <div>
+        <article class="panel">
+          <h2>Cocok untuk</h2>
+          <ul>{model.editorial.bestForId.map((item) => <li>{item}</li>)}</ul>
+          <h3>Topik yang disarankan</h3>
+          <div class="meta">{model.editorial.topics.map((id) => <span class="chip">{labelFor(taxonomy.topics, id)}</span>)}</div>
+          <h3>Tujuan yang disarankan</h3>
+          <div class="meta">{model.editorial.goals.map((id) => <span class="chip">{labelFor(taxonomy.goals, id)}</span>)}</div>
+        </article>
+
+        {model.editorial.sceneStructure && (
+          <article class="panel">
+            <h2>Struktur adegan yang disarankan</h2>
+            <ol>{model.editorial.sceneStructure.map((item) => <li>{item}</li>)}</ol>
+            <h3>Contoh judul</h3>
+            <ul>{model.editorial.exampleTitles.map((item) => <li>{item}</li>)}</ul>
+            <h3>Kail pembuka</h3>
+            <ul>{model.editorial.hooks.map((item) => <li>{item}</li>)}</ul>
+          </article>
+        )}
+
+        <article class="panel">
+          <h2>Kurang cocok untuk</h2>
+          <ul>{model.editorial.notForId.map((item) => <li>{item}</li>)}</ul>
+          <p class="muted">Periksa fakta, angka, kutipan, dan sumber sebelum video diterbitkan.</p>
+        </article>
+
+        <article class="panel">
+          <h2>Ciri visual</h2>
+          <div class="meta">{model.editorial.visualForms.map((id) => <span class="chip">{labelFor(taxonomy.visualForms, id)}</span>)}</div>
+          <h3>Palet warna</h3>
+          <div class="palette">
+            {model.palette.map((color) => <span class="swatch" title={color} style={`background:${color}`}></span>)}
+          </div>
+          <p class="slug">{model.palette.join(' · ')}</p>
+          <h3>Teknologi visual sumber</h3>
+          <ul>{model.tech.map((item) => <li>{item}</li>)}</ul>
+        </article>
+      </div>
+
+      <div>
+        <article class="panel">
+          <h2>Bahan yang perlu disiapkan</h2>
+          <ul>{model.editorial.materials.map((id) => <li>{labelFor(taxonomy.materials, id)}</li>)}</ul>
+          <p><strong>Kebutuhan data:</strong> {model.editorial.dataNeed}</p>
+          <p><strong>Kebutuhan cerita:</strong> {model.editorial.storyNeed}</p>
+        </article>
+
+        <article class="panel">
+          <h2>Kegunaan menurut sumber</h2>
+          <ul>{model.bestForEn.map((item) => <li>{item}</li>)}</ul>
+          {model.benchmarkChannel && (
+            <p class="muted">
+              Rujukan inspirasi sumber: {model.benchmarkChannel.name}. Ini bukan afiliasi atau dukungan dari kanal tersebut.
+            </p>
+          )}
+        </article>
+
+        <article class="panel">
+          <h2>Sumber dan atribusi</h2>
+          <ul>
+            <li><a href={model.source.styleGuide}>Panduan gaya model</a></li>
+            <li><a href={model.source.styleJson}>Metadata model</a></li>
+            <li><a href={model.source.demo}>Demo sumber</a></li>
+            <li><a href="https://github.com/Romil-Amali/explainer-video">Repo Explainer Video</a></li>
+          </ul>
+          <p class="muted">Repo sumber berlisensi MIT. Kredit aset khusus pada panduan gaya harus dipertahankan.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="prompt" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Prompt contoh</div>
+          <h2>Siap disalin dan disesuaikan.</h2>
+        </div>
+        <p>Contoh ini memakai topik utama model. Gunakan penasihat untuk mengisi topik, tujuan, penonton, dan durasimu sendiri.</p>
+      </div>
+      {model.editorial.promptExample && (
+        <div class="panel">
+          <h3>Contoh prompt khusus model ini</h3>
+          <pre>{model.editorial.promptExample}</pre>
+          <button class="button small" type="button" data-copy={model.editorial.promptExample}>Salin Contoh Prompt</button>
+        </div>
+      )}
+      <div class="panel">
+        <h3>Prompt cepat</h3>
+        <pre>{prompts.quick}</pre>
+        <button class="button small" type="button" data-copy={prompts.quick}>Salin Prompt Cepat</button>
+      </div>
+      <div class="panel">
+        <h3>Prompt lengkap</h3>
+        <pre>{prompts.complete}</pre>
+        <button class="button small" type="button" data-copy={prompts.complete}>Salin Prompt Lengkap</button>
+      </div>
+      <div class="panel">
+        <h3>Prompt lanjutan</h3>
+        <pre>{prompts.advanced}</pre>
+        <button class="button small" type="button" data-copy={prompts.advanced}>Salin Prompt Lanjutan</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <h2>Model serupa</h2>
+      <div class="grid">{similar.map((item) => <ModelCard model={item} />)}</div>
+    </div>
+  </section>
+
+  <script>
+    for (const button of document.querySelectorAll('[data-copy]')) {
+      button.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(button.dataset.copy);
+        const original = button.textContent;
+        button.textContent = 'Tersalin';
+        setTimeout(() => { button.textContent = original; }, 1600);
+      });
+    }
+  </script>
+</BaseLayout>

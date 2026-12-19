@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ModelCard from '../components/ModelCard.astro';
+import { collections, featuredModels, models, taxonomy } from '../lib/catalog';
+
+const topicCards = [
+  ['dakwah', 'Kutipan, pengingat, dan renungan yang tenang.'],
+  ['umkm', 'Promosi jasa, produk, harga, dan kepercayaan pelanggan.'],
+  ['keuangan', 'Gaji, cicilan, tabungan, inflasi, dan arus kas.'],
+  ['sejarah', 'Tokoh, wilayah, kronologi, dan peradaban.'],
+  ['sains', 'Alam semesta, tubuh, mesin, dan cara kerja sesuatu.'],
+  ['teknologi-ai', 'AI, aplikasi, otomatisasi, dan alur kerja digital.'],
+  ['pendidikan', 'Materi kelas, kuis, dan penjelasan bertahap.'],
+  ['produk-aplikasi', 'Peluncuran fitur, paket harga, dan demo produk.']
+] as const;
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">132 model · 8 koleksi · Bahasa Indonesia</div>
+      <h1>Temukan model video yang tepat untuk topikmu.</h1>
+      <p class="lead">
+        Pilih topik dan tujuan konten. Pituedigital Video merekomendasikan model explainer yang paling relevan,
+        menjelaskan alasannya, lalu menyiapkan prompt siap pakai.
+      </p>
+      <div class="actions">
+        <a class="button" href="/cari-model">Cari Model untuk Topik Saya</a>
+        <a class="button secondary" href="/katalog">Lihat 132 Model</a>
+      </div>
+      <div class="stats" aria-label="Ringkasan katalog">
+        <div class="stat"><strong>{models.length}</strong><span>model video</span></div>
+        <div class="stat"><strong>{collections.length}</strong><span>koleksi</span></div>
+        <div class="stat"><strong>2</strong><span>rasio: 16:9 dan 9:16</span></div>
+        <div class="stat"><strong>3</strong><span>tingkat prompt</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Mulai dari kebutuhan</div>
+          <h2>Topik apa yang ingin kamu buat?</h2>
+        </div>
+        <p>Pilih kategori terdekat. Setelah itu kamu dapat menulis topik spesifik dan menerima tiga rekomendasi berbeda.</p>
+      </div>
+      <div class="topic-grid">
+        {topicCards.map(([id, description]) => (
+          <a class="topic-card" href={`/cari-model?topik=${id}`}>
+            <strong>{taxonomy.topics[id].label}</strong>
+            <span>{description}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="cara-kerja">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Cara kerja</div>
+          <h2>Dari ide menjadi prompt dalam empat langkah.</h2>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card"><div class="card-body"><h3>1. Ceritakan topik</h3><p>Pilih kategori, tujuan, penonton, nada, platform, dan bahan yang tersedia.</p></div></article>
+        <article class="card"><div class="card-body"><h3>2. Terima rekomendasi</h3><p>Lihat pilihan terbaik, alternatif aman, dan alternatif berani beserta alasan serta kekurangannya.</p></div></article>
+        <article class="card"><div class="card-body"><h3>3. Salin prompt</h3><p>Gunakan prompt cepat untuk pemula, prompt lengkap untuk hasil terarah, atau prompt lanjutan untuk kendali penuh.</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Model unggulan sumber</div>
+          <h2>Contoh model yang siap dijelajahi.</h2>
+        </div>
+        <a class="button secondary" href="/katalog">Buka Katalog Lengkap</a>
+      </div>
+      <div class="grid">
+        {featuredModels.slice(0, 6).map((model) => <ModelCard model={model} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="koleksi">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Delapan koleksi</div>
+          <h2>Jelajahi berdasarkan jenis konten.</h2>
+        </div>
+      </div>
+      <div class="grid">
+        {collections.map((collection) => (
+          <article class="card">
+            <div class="card-body">
+              <div class="chip">{collection.count} model</div>
+              <h3>{collection.label}</h3>
+              <p>{collection.description}</p>
+              <a class="button small secondary" href={`/koleksi/${collection.slug}`}>Lihat Koleksi</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
